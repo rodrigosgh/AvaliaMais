@@ -18,3 +18,17 @@ export function normalizarBusca(texto: string): string {
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
 }
+
+const dataHora = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+export function formatarDataHora(iso: string): string {
+  return dataHora.format(new Date(iso));
+}
+
+export function formatarNumeroAvaliacao(numero: number): string {
+  return `#${String(numero).padStart(5, "0")}`;
+}

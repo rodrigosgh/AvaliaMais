@@ -45,7 +45,7 @@ Acesse http://localhost:3000.
 - [x] Painel de configuração das depreciações
 - [ ] Proposta para o cliente (impressão/PDF)
 - [x] Banco de dados e login com perfis admin/atendente
-- [ ] Histórico de avaliações
+- [x] Histórico de avaliações (valor recalculado e gravado pelo banco)
 
 ## Como o valor é calculado
 

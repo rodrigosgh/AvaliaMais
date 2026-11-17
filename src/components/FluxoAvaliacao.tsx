@@ -9,6 +9,7 @@ import type {
 import type { Modelo, Variante } from "@/lib/catalogo/tipos";
 import { formatarArmazenamento, formatarMoeda } from "@/lib/formatar";
 import { FormularioAvaliacao } from "./FormularioAvaliacao";
+import { RegistroAvaliacao } from "./RegistroAvaliacao";
 import { ResultadoAvaliacao } from "./ResultadoAvaliacao";
 import { SeletorModelo } from "./SeletorModelo";
 
@@ -119,12 +120,21 @@ export function FluxoAvaliacao({ modelos, marcas, config }: Props) {
                 )}
                 regras={config.regras}
               />
+              <div className="mt-6">
+                <RegistroAvaliacao
+                  modeloId={selecao.modelo.id}
+                  armazenamentoGb={selecao.variante.armazenamentoGb}
+                  respostas={respostas}
+                />
+              </div>
               <button
                 type="button"
-                onClick={reiniciar}
-                className="mt-6 w-full rounded-xl border border-zinc-300 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                onClick={() => {
+                  if (confirm("Descartar esta avaliação sem registrar?")) reiniciar();
+                }}
+                className="mt-3 w-full rounded-xl py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
               >
-                Nova avaliação
+                Descartar e começar outra
               </button>
             </>
           )}
