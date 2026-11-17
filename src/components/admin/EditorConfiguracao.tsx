@@ -165,7 +165,10 @@ export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao
 
               <div className="mt-3 space-y-2">
                 {NOTAS.map((nota) => (
-                  <div key={nota} className="grid grid-cols-[4.5rem_1fr_6.5rem] items-center gap-2">
+                  <div
+                    key={nota}
+                    className="grid grid-cols-[1fr_7.5rem] items-center gap-2 rounded-lg border border-zinc-200 p-2 sm:grid-cols-[4.5rem_1fr_6.5rem] sm:border-0 sm:p-0 dark:border-zinc-800"
+                  >
                     <span className="text-sm font-medium">
                       {nota} <span className="text-xs text-zinc-500">{ROTULO_NOTA[nota]}</span>
                     </span>
@@ -179,9 +182,10 @@ export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao
                           criterios: { ...aspecto.criterios, [nota]: e.target.value },
                         })
                       }
-                      className={CAMPO}
+                      className={`${CAMPO} order-3 col-span-2 sm:order-none sm:col-span-1`}
                     />
                     <CampoNumero
+                      className="order-2 sm:order-none"
                       rotulo={`Depreciação da nota ${nota}`}
                       valor={aspecto.depreciacao[nota]}
                       prefixo="−"
@@ -299,7 +303,7 @@ export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao
         </ul>
       </Secao>
 
-      <div className="sticky bottom-0 space-y-3 border-t border-zinc-200 bg-[var(--background)] py-4 dark:border-zinc-800">
+      <div className="sticky bottom-[var(--nav-inferior)] z-20 space-y-3 border-t border-zinc-200 bg-background py-4 dark:border-zinc-800">
         <Aviso mensagem={mensagem} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-2">

@@ -118,7 +118,7 @@ export function EditorPrecos({ modelos }: { modelos: Modelo[] }) {
         </ul>
       </Secao>
 
-      <div className="sticky bottom-0 space-y-3 border-t border-zinc-200 bg-[var(--background)] py-4 dark:border-zinc-800">
+      <div className="sticky bottom-[var(--nav-inferior)] z-20 space-y-3 border-t border-zinc-200 bg-background py-4 dark:border-zinc-800">
         <Aviso mensagem={mensagem} />
         <div className="flex items-center justify-between gap-3">
           <button type="button" className={BOTAO_SECUNDARIO} disabled={alteracoes.length === 0 || pendente} onClick={() => setPrecos({})}>

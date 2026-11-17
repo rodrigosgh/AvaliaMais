@@ -3,6 +3,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Altura da barra de navegação inferior (somente no celular). */
+  --nav-inferior: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --nav-inferior: 0px;
+  }
 }
 
 @theme inline {
@@ -23,4 +31,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  padding-bottom: var(--nav-inferior);
+  -webkit-tap-highlight-color: transparent;
 }

@@ -145,7 +145,7 @@ export function FormularioAvaliacao({ config, respostas, onChange, onConcluir }:
         })}
       </ul>
 
-      <div className="sticky bottom-0 mt-8 border-t border-zinc-200 bg-[var(--background)] py-4 dark:border-zinc-800">
+      <div className="sticky bottom-[var(--nav-inferior)] z-20 mt-8 border-t border-zinc-200 bg-background py-4 dark:border-zinc-800">
         <div className="flex items-center justify-between gap-4">
           <span className="text-sm text-zinc-600 dark:text-zinc-400">
             {respondidos} de {total} itens avaliados
