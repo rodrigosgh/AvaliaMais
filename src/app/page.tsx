@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const etapas = [
   { titulo: "Escolha o modelo", texto: "Marca, modelo e armazenamento do aparelho." },
   { titulo: "Avalie cada item", texto: "Tela, carcaça, câmeras, biometria, bateria e mais — de 1 a 5." },
@@ -35,6 +37,13 @@ export default function Home() {
             </li>
           ))}
         </ol>
+
+        <Link
+          href="/avaliacao/nova"
+          className="mt-10 inline-block rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700"
+        >
+          Iniciar avaliação
+        </Link>
       </div>
     </main>
   );

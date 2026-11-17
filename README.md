@@ -37,7 +37,7 @@ Acesse http://localhost:3000.
 ## Roadmap
 
 - [x] Estrutura do projeto e deploy contínuo
-- [ ] Catálogo de modelos de celular
+- [x] Catálogo de modelos de celular
 - [ ] Fluxo de avaliação por aspecto (notas de 1 a 5)
 - [ ] Motor de cálculo de depreciação e margem
 - [ ] Painel de configuração das depreciações
