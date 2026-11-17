@@ -37,6 +37,13 @@ export const obterUsuario = cache(async (): Promise<Usuario | null> => {
   };
 });
 
+/** Há uma sessão válida, independentemente de existir perfil. */
+export async function temSessao(): Promise<boolean> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getClaims();
+  return Boolean(data?.claims?.sub);
+}
+
 export async function exigirUsuario(): Promise<Usuario> {
   const usuario = await obterUsuario();
   if (!usuario) redirect("/login");

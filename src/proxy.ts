@@ -35,11 +35,11 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const rotaPublica = ROTAS_PUBLICAS.includes(pathname);
 
+  // O proxy apenas barra quem não tem sessão. Quem já está logado e abre
+  // /login é redirecionado pela própria página, que também confere o perfil;
+  // decidir nos dois lugares com critérios diferentes causava loop.
   if (!autenticado && !rotaPublica) {
     return redirecionar(request, resposta, "/login");
-  }
-  if (autenticado && rotaPublica) {
-    return redirecionar(request, resposta, "/");
   }
   return resposta;
 }
