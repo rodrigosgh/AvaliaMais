@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SUPABASE_URL } from "./src/lib/supabase/config";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -10,7 +11,8 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // Único destino externo permitido: o Supabase (login).
+  `connect-src 'self' ${SUPABASE_URL}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -41,8 +43,6 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   // Não revela a tecnologia usada no cabeçalho "X-Powered-By".
   poweredByHeader: false,
   async headers() {

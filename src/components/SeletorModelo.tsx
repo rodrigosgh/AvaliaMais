@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Marca, Modelo, Variante } from "@/lib/catalogo/tipos";
+import type { Modelo, Variante } from "@/lib/catalogo/tipos";
 import {
   formatarArmazenamento,
   formatarMoeda,
@@ -10,13 +10,13 @@ import {
 
 interface Props {
   modelos: Modelo[];
-  marcas: Marca[];
+  marcas: string[];
   onSelecionar: (modelo: Modelo, variante: Variante) => void;
 }
 
 export function SeletorModelo({ modelos, marcas, onSelecionar }: Props) {
   const [busca, setBusca] = useState("");
-  const [marca, setMarca] = useState<Marca | null>(null);
+  const [marca, setMarca] = useState<string | null>(null);
   const [modeloAberto, setModeloAberto] = useState<string | null>(null);
 
   const filtrados = useMemo(() => {

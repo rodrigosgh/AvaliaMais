@@ -1,5 +1,3 @@
-export type Marca = "Apple" | "Samsung" | "Motorola" | "Xiaomi";
-
 export interface Variante {
   /** Armazenamento em GB. */
   armazenamentoGb: number;
@@ -12,8 +10,20 @@ export interface Variante {
 
 export interface Modelo {
   id: string;
-  marca: Marca;
+  marca: string;
   nome: string;
   anoLancamento: number;
+  ativo: boolean;
   variantes: Variante[];
+}
+
+/** Gera o identificador de um modelo a partir da marca e do nome. */
+export function gerarIdModelo(marca: string, nome: string): string {
+  return `${marca}-${nome}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 80);
 }

@@ -12,6 +12,7 @@ preservando a margem de lucro na revenda. Todas as regras de depreciação são 
 - [Next.js](https://nextjs.org) (App Router) + React
 - TypeScript
 - Tailwind CSS
+- [Supabase](https://supabase.com): Postgres, autenticação e Row Level Security
 - Deploy contínuo na [Vercel](https://vercel.com) a cada push na `main`
 
 ## Rodando localmente
@@ -41,9 +42,10 @@ Acesse http://localhost:3000.
 - [x] Catálogo de modelos de celular
 - [x] Fluxo de avaliação por aspecto (notas de 1 a 5)
 - [x] Motor de cálculo de depreciação e margem
-- [ ] Painel de configuração das depreciações
+- [x] Painel de configuração das depreciações
 - [ ] Proposta para o cliente (impressão/PDF)
-- [ ] Banco de dados, login de atendentes e histórico
+- [x] Banco de dados e login com perfis admin/atendente
+- [ ] Histórico de avaliações
 
 ## Como o valor é calculado
 
@@ -52,4 +54,23 @@ Acesse http://localhost:3000.
 3. As depreciações são somadas, limitadas a um teto (padrão 80%), resultando no **valor estimado de revenda**.
 4. **Oferta = revenda × (1 − margem da loja) − custo de preparação**, arredondada para baixo (padrão R$ 10).
 
-As regras ficam em `src/lib/avaliacao/configuracao-padrao.ts` e são cobertas por testes em `src/lib/avaliacao/calculo.test.ts`.
+As regras ficam no banco (tabela `configuracao`) e são editadas em **Depreciações**; os valores padrão estão em `src/lib/avaliacao/configuracao-padrao.ts` e são cobertas por testes em `src/lib/avaliacao/calculo.test.ts`.
+
+## Segurança
+
+- Login obrigatório (Supabase Auth); sessão validada a cada requisição no `src/proxy.ts`
+- Perfis **admin** (altera preços, depreciações e usuários) e **atendente** (somente avalia)
+- Autorização em duas camadas: verificação no servidor (Server Actions) e Row Level Security no banco
+- Toda entrada validada no servidor com Zod
+- Cabeçalhos de segurança (CSP, HSTS, X-Frame-Options etc.) em `next.config.ts`
+- Nenhum segredo no repositório: a URL e a chave publicável do Supabase são públicas por definição
+
+## Banco de dados
+
+As migrações ficam em `supabase/migrations`. Para aplicar no projeto remoto:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <ref-do-projeto>
+npx supabase db push
+```

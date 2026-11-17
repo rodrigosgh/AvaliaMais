@@ -6,7 +6,7 @@ import type {
   ConfiguracaoAvaliacao,
   RespostasAvaliacao,
 } from "@/lib/avaliacao/tipos";
-import type { Marca, Modelo, Variante } from "@/lib/catalogo/tipos";
+import type { Modelo, Variante } from "@/lib/catalogo/tipos";
 import { formatarArmazenamento, formatarMoeda } from "@/lib/formatar";
 import { FormularioAvaliacao } from "./FormularioAvaliacao";
 import { ResultadoAvaliacao } from "./ResultadoAvaliacao";
@@ -14,7 +14,7 @@ import { SeletorModelo } from "./SeletorModelo";
 
 interface Props {
   modelos: Modelo[];
-  marcas: Marca[];
+  marcas: string[];
   config: ConfiguracaoAvaliacao;
 }
 
