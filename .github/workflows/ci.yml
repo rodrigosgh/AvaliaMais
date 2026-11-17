@@ -22,7 +22,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Tipos
-        run: npx tsc --noEmit
+        run: npx next typegen && npx tsc --noEmit
       - name: Testes
         run: npm test
       - name: Auditoria de dependências
