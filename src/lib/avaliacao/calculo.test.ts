@@ -91,6 +91,23 @@ describe("calcularAvaliacao", () => {
     expect(baixo.status).toBe("abaixo-do-minimo");
   });
 
+  it("não sofre com erros de ponto flutuante", () => {
+    // 1450 × 0,88 = 1276 → × 0,7 = 893,20 − 50 = 843,20 → 840
+    const r = calcularAvaliacao(1450, respostas(5, { notas: { tela: 3 } }), config);
+    expect(r.valorRevenda).toBe(1276);
+    expect(r.oferta).toBe(840);
+    // Casos em que a conta em ponto flutuante cairia logo abaixo do múltiplo
+    for (const [preco, margem, esperado] of [
+      [1000, 30, 650],
+      [2100, 30, 1420],
+      [1700, 15, 1390],
+      [3300, 35, 2090],
+    ] as const) {
+      const c = { ...config, regras: { ...config.regras, margemLucro: margem } };
+      expect(calcularAvaliacao(preco, respostas(5), c).oferta).toBe(esperado);
+    }
+  });
+
   it("nunca gera oferta negativa", () => {
     const r = calcularAvaliacao(50, respostas(1), config);
     expect(r.oferta).toBe(0);

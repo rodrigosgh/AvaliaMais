@@ -90,8 +90,11 @@ export function calcularAvaliacao(
   const valorRevenda = arredondarCentavos(
     precoBase * (1 - depreciacaoAplicada / 100),
   );
-  const ofertaBruta =
-    valorRevenda * (1 - regras.margemLucro / 100) - regras.custoFixo;
+  // Arredondar para centavos antes do piso evita erros de ponto flutuante
+  // (ex.: 1349,9999…) e mantém o resultado idêntico ao cálculo do banco.
+  const ofertaBruta = arredondarCentavos(
+    valorRevenda * (1 - regras.margemLucro / 100) - regras.custoFixo,
+  );
   const passo = regras.arredondamento > 0 ? regras.arredondamento : 1;
   const ofertaCalculada = Math.max(0, Math.floor(ofertaBruta / passo) * passo);
 
