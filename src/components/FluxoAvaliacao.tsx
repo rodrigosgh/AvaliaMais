@@ -1,13 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { calcularAvaliacao } from "@/lib/avaliacao/calculo";
+import type {
+  ConfiguracaoAvaliacao,
+  RespostasAvaliacao,
+} from "@/lib/avaliacao/tipos";
 import type { Marca, Modelo, Variante } from "@/lib/catalogo/tipos";
 import { formatarArmazenamento, formatarMoeda } from "@/lib/formatar";
+import { FormularioAvaliacao } from "./FormularioAvaliacao";
+import { ResultadoAvaliacao } from "./ResultadoAvaliacao";
 import { SeletorModelo } from "./SeletorModelo";
 
 interface Props {
   modelos: Modelo[];
   marcas: Marca[];
+  config: ConfiguracaoAvaliacao;
 }
 
 interface Selecao {
@@ -15,42 +23,113 @@ interface Selecao {
   variante: Variante;
 }
 
-export function FluxoAvaliacao({ modelos, marcas }: Props) {
+type Passo = "modelo" | "avaliacao" | "resultado";
+
+const PASSOS: { id: Passo; nome: string }[] = [
+  { id: "modelo", nome: "Modelo" },
+  { id: "avaliacao", nome: "Avaliação" },
+  { id: "resultado", nome: "Resultado" },
+];
+
+const RESPOSTAS_VAZIAS: RespostasAvaliacao = { notas: {}, verificacoes: {} };
+
+export function FluxoAvaliacao({ modelos, marcas, config }: Props) {
+  const [passo, setPasso] = useState<Passo>("modelo");
   const [selecao, setSelecao] = useState<Selecao | null>(null);
+  const [respostas, setRespostas] = useState<RespostasAvaliacao>(RESPOSTAS_VAZIAS);
 
-  if (!selecao) {
-    return (
-      <SeletorModelo
-        modelos={modelos}
-        marcas={marcas}
-        onSelecionar={(modelo, variante) => setSelecao({ modelo, variante })}
-      />
-    );
-  }
+  const irPara = (novo: Passo) => {
+    setPasso(novo);
+    window.scrollTo({ top: 0 });
+  };
 
-  const { modelo, variante } = selecao;
+  const reiniciar = () => {
+    setSelecao(null);
+    setRespostas(RESPOSTAS_VAZIAS);
+    irPara("modelo");
+  };
+
+  const indiceAtual = PASSOS.findIndex((p) => p.id === passo);
+
   return (
-    <div className="rounded-2xl border border-zinc-200 p-6 dark:border-zinc-800">
-      <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-        Aparelho selecionado
-      </span>
-      <h2 className="mt-1 text-2xl font-bold">
-        {modelo.marca} {modelo.nome} ·{" "}
-        {formatarArmazenamento(variante.armazenamentoGb)}
-      </h2>
-      <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-        Preço base (seminovo perfeito): {formatarMoeda(variante.precoBase)}
-      </p>
-      <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-        A avaliação dos aspectos do aparelho será adicionada na próxima etapa.
-      </p>
-      <button
-        type="button"
-        onClick={() => setSelecao(null)}
-        className="mt-6 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-      >
-        ← Trocar modelo
-      </button>
+    <div>
+      <ol className="mb-6 flex gap-2 text-sm">
+        {PASSOS.map((p, i) => (
+          <li
+            key={p.id}
+            className={`flex-1 rounded-full px-3 py-1.5 text-center font-medium ${
+              i <= indiceAtual
+                ? "bg-emerald-600 text-white"
+                : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
+            }`}
+          >
+            {i + 1}. {p.nome}
+          </li>
+        ))}
+      </ol>
+
+      {passo === "modelo" && (
+        <SeletorModelo
+          modelos={modelos}
+          marcas={marcas}
+          onSelecionar={(modelo, variante) => {
+            setSelecao({ modelo, variante });
+            irPara("avaliacao");
+          }}
+        />
+      )}
+
+      {passo !== "modelo" && selecao && (
+        <>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-zinc-100 p-4 dark:bg-zinc-900">
+            <div>
+              <span className="block font-semibold">
+                {selecao.modelo.marca} {selecao.modelo.nome} ·{" "}
+                {formatarArmazenamento(selecao.variante.armazenamentoGb)}
+              </span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                Preço base: {formatarMoeda(selecao.variante.precoBase)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => irPara(passo === "resultado" ? "avaliacao" : "modelo")}
+              className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+            >
+              ← {passo === "resultado" ? "Editar avaliação" : "Trocar modelo"}
+            </button>
+          </div>
+
+          {passo === "avaliacao" && (
+            <FormularioAvaliacao
+              config={config}
+              respostas={respostas}
+              onChange={setRespostas}
+              onConcluir={() => irPara("resultado")}
+            />
+          )}
+
+          {passo === "resultado" && (
+            <>
+              <ResultadoAvaliacao
+                resultado={calcularAvaliacao(
+                  selecao.variante.precoBase,
+                  respostas,
+                  config,
+                )}
+                regras={config.regras}
+              />
+              <button
+                type="button"
+                onClick={reiniciar}
+                className="mt-6 w-full rounded-xl border border-zinc-300 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+              >
+                Nova avaliação
+              </button>
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 }
