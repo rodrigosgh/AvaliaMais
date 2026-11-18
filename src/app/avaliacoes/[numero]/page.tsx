@@ -32,7 +32,7 @@ export default async function DetalheAvaliacaoPage({ params }: PageProps<"/avali
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
       <Link
         href="/avaliacoes"
-        className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+        className="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400"
       >
         ← Histórico
       </Link>

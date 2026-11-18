@@ -60,7 +60,7 @@ export function FluxoAvaliacao({ modelos, marcas, config }: Props) {
             key={p.id}
             className={`flex-1 rounded-full px-3 py-1.5 text-center font-medium ${
               i <= indiceAtual
-                ? "bg-emerald-600 text-white"
+                ? "bg-amber-400 text-zinc-950"
                 : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
             }`}
           >
@@ -95,7 +95,7 @@ export function FluxoAvaliacao({ modelos, marcas, config }: Props) {
             <button
               type="button"
               onClick={() => irPara(passo === "resultado" ? "avaliacao" : "modelo")}
-              className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              className="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400"
             >
               ← {passo === "resultado" ? "Editar avaliação" : "Trocar modelo"}
             </button>

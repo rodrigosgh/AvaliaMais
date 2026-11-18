@@ -38,7 +38,7 @@ export function BotoesSituacao({ numero, situacao }: { numero: number; situacao:
           type="button"
           disabled={pendente}
           onClick={() => alterar("aceita")}
-          className="rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+          className="rounded-xl bg-amber-400 py-3 font-semibold text-zinc-950 hover:bg-amber-500 disabled:opacity-50"
         >
           Sim, comprado
         </button>

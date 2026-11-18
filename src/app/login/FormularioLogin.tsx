@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
 const CAMPO =
-  "mt-1 w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700";
+  "mt-1 w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-zinc-700";
 
 export function FormularioLogin() {
   const [erro, setErro] = useState<string | null>(null);
@@ -75,7 +75,7 @@ export function FormularioLogin() {
       <button
         type="submit"
         disabled={enviando}
-        className="w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+        className="w-full rounded-xl bg-amber-400 py-3 font-semibold text-zinc-950 hover:bg-amber-500 disabled:opacity-50"
       >
         {enviando ? "Entrando…" : "Entrar"}
       </button>

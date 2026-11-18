@@ -37,7 +37,7 @@ export function SeletorModelo({ modelos, marcas, onSelecionar }: Props) {
         placeholder="Buscar modelo (ex.: iPhone 13, Galaxy S24)"
         maxLength={60}
         autoFocus
-        className="w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700"
+        className="w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-zinc-700"
       />
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -48,7 +48,7 @@ export function SeletorModelo({ modelos, marcas, onSelecionar }: Props) {
             onClick={() => setMarca(m)}
             className={`rounded-full px-3 py-1 text-sm font-medium transition ${
               marca === m
-                ? "bg-emerald-600 text-white"
+                ? "bg-amber-400 text-zinc-950"
                 : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
             }`}
           >
@@ -65,7 +65,7 @@ export function SeletorModelo({ modelos, marcas, onSelecionar }: Props) {
               key={m.id}
               className={`rounded-2xl border p-4 transition ${
                 aberto
-                  ? "border-emerald-600 ring-2 ring-emerald-600/20"
+                  ? "border-amber-500 ring-2 ring-amber-500/30"
                   : "border-zinc-200 dark:border-zinc-800"
               }`}
             >
@@ -88,7 +88,7 @@ export function SeletorModelo({ modelos, marcas, onSelecionar }: Props) {
                       key={v.armazenamentoGb}
                       type="button"
                       onClick={() => onSelecionar(m, v)}
-                      className="rounded-xl border border-zinc-300 px-3 py-2 text-left hover:border-emerald-600 hover:bg-emerald-50 dark:border-zinc-700 dark:hover:bg-emerald-950/40"
+                      className="rounded-xl border border-zinc-300 px-3 py-2 text-left hover:border-amber-500 hover:bg-amber-50 dark:border-zinc-700 dark:hover:bg-amber-950/40"
                     >
                       <span className="block font-semibold">
                         {formatarArmazenamento(v.armazenamentoGb)}

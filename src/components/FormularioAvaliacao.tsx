@@ -51,7 +51,7 @@ export function FormularioAvaliacao({ config, respostas, onChange, onConcluir }:
         <button
           type="button"
           onClick={marcarTudoOtimo}
-          className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400"
         >
           Marcar todos como ótimo
         </button>
@@ -154,7 +154,7 @@ export function FormularioAvaliacao({ config, respostas, onChange, onConcluir }:
             type="button"
             disabled={pendentes.length > 0}
             onClick={onConcluir}
-            className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl bg-amber-400 px-6 py-3 font-semibold text-zinc-950 hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Calcular valor
           </button>

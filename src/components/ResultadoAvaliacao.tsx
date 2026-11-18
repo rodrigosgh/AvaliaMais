@@ -24,13 +24,13 @@ export function ResultadoAvaliacao({ resultado, regras }: Props) {
           </ul>
         </div>
       ) : (
-        <div className="rounded-2xl bg-emerald-600 p-6 text-white">
+        <div className="rounded-2xl bg-amber-400 p-6 text-zinc-950">
           <span className="text-sm font-semibold uppercase tracking-wide opacity-80">
             Valor de compra
           </span>
           <p className="mt-1 text-4xl font-bold">{formatarMoeda(resultado.oferta)}</p>
           {status === "abaixo-do-minimo" && (
-            <p className="mt-3 rounded-lg bg-white/15 p-3 text-sm">
+            <p className="mt-3 rounded-lg bg-zinc-950/10 p-3 text-sm">
               Valor abaixo do mínimo de {formatarMoeda(regras.ofertaMinima)} definido
               pela loja. Avalie se vale a pena comprar.
             </p>

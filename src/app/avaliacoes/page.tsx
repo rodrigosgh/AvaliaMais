@@ -47,7 +47,7 @@ export default async function HistoricoPage({ searchParams }: PageProps<"/avalia
           defaultValue={busca}
           maxLength={60}
           placeholder="Buscar por nº, aparelho ou cliente"
-          className="min-w-0 flex-1 rounded-xl border border-zinc-300 bg-transparent px-4 py-2.5 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700"
+          className="min-w-0 flex-1 rounded-xl border border-zinc-300 bg-transparent px-4 py-2.5 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-zinc-700"
         />
         <div className="flex gap-2">
           <select
@@ -65,7 +65,7 @@ export default async function HistoricoPage({ searchParams }: PageProps<"/avalia
           </select>
           <button
             type="submit"
-            className="rounded-xl bg-emerald-600 px-5 py-2.5 font-semibold text-white hover:bg-emerald-700"
+            className="rounded-xl bg-amber-400 px-5 py-2.5 font-semibold text-zinc-950 hover:bg-amber-500"
           >
             Filtrar
           </button>
@@ -82,7 +82,7 @@ export default async function HistoricoPage({ searchParams }: PageProps<"/avalia
             </p>
             <Link
               href="/avaliacao/nova"
-              className="mt-4 inline-block font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+              className="mt-4 inline-block font-semibold text-amber-700 hover:underline dark:text-amber-400"
             >
               Fazer uma avaliação →
             </Link>

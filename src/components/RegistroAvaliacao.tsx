@@ -8,7 +8,7 @@ import { primeiroErro } from "@/lib/avaliacao/esquema";
 import type { RespostasAvaliacao } from "@/lib/avaliacao/tipos";
 
 const CAMPO =
-  "mt-1 w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-2.5 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700";
+  "mt-1 w-full rounded-xl border border-zinc-300 bg-transparent px-3 py-2.5 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-zinc-700";
 
 interface Props {
   modeloId: string;
@@ -100,7 +100,7 @@ export function RegistroAvaliacao({ modeloId, armazenamentoGb, respostas }: Prop
       <button
         type="submit"
         disabled={pendente}
-        className="mt-4 w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+        className="mt-4 w-full rounded-xl bg-amber-400 py-3 font-semibold text-zinc-950 hover:bg-amber-500 disabled:opacity-50"
       >
         {pendente ? "Registrando…" : "Registrar avaliação"}
       </button>

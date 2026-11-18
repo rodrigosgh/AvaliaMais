@@ -227,7 +227,7 @@ function NovoModelo({
       </ul>
       <button
         type="button"
-        className="mt-2 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+        className="mt-2 text-sm font-medium text-amber-700 hover:underline dark:text-amber-400"
         onClick={() => setVariantes((vs) => [...vs, { armazenamentoGb: 256, precoBase: NaN }])}
       >
         + Outro armazenamento

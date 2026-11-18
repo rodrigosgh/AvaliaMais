@@ -15,7 +15,7 @@ export default async function LoginPage() {
     <main className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
         <h1 className="text-center text-3xl font-bold tracking-tight">
-          Avalia <span className="text-emerald-600">Mais</span>
+          Avalia <span className="text-amber-500">Mais</span>
         </h1>
 
         {semPerfil ? (

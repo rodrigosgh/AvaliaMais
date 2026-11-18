@@ -20,7 +20,7 @@ export default async function Home() {
 
       <Link
         href="/avaliacao/nova"
-        className="mt-6 flex items-center justify-between rounded-2xl bg-emerald-600 p-6 text-white hover:bg-emerald-700 active:bg-emerald-800"
+        className="mt-6 flex items-center justify-between rounded-2xl bg-amber-400 p-6 text-zinc-950 hover:bg-amber-500 active:bg-amber-600"
       >
         <span>
           <span className="block text-xl font-semibold">Nova avaliação</span>
@@ -39,7 +39,7 @@ export default async function Home() {
           {recentes.length > 0 && (
             <Link
               href="/avaliacoes"
-              className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              className="text-sm font-medium text-amber-700 hover:underline dark:text-amber-400"
             >
               Ver todas
             </Link>

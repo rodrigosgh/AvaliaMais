@@ -32,7 +32,7 @@ export default async function AdminPage() {
           <li key={s.href}>
             <Link
               href={s.href}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 p-5 hover:border-emerald-600 active:bg-zinc-50 dark:border-zinc-800 dark:active:bg-zinc-900"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 p-5 hover:border-amber-500 active:bg-zinc-50 dark:border-zinc-800 dark:active:bg-zinc-900"
             >
               <span>
                 <span className="block font-semibold">{s.titulo}</span>
