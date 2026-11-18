@@ -43,3 +43,14 @@ body {
   padding-bottom: var(--nav-inferior);
   -webkit-tap-highlight-color: transparent;
 }
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+}

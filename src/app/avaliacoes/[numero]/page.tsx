@@ -47,9 +47,23 @@ export default async function DetalheAvaliacaoPage({ params }: PageProps<"/avali
       </p>
 
       {a.status !== "bloqueada" && (
-        <div className="mt-6 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
-          <BotoesSituacao numero={a.numero} situacao={a.situacao} />
-        </div>
+        <>
+          <Link
+            href={`/avaliacoes/${a.numero}/proposta`}
+            className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-amber-400 p-5 font-semibold text-zinc-950 hover:bg-amber-500 active:bg-amber-600"
+          >
+            <span>
+              <span className="block">Proposta para o cliente</span>
+              <span className="text-sm font-normal opacity-80">Imprimir, baixar PDF ou compartilhar</span>
+            </span>
+            <span aria-hidden className="text-2xl">
+              →
+            </span>
+          </Link>
+          <div className="mt-3 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+            <BotoesSituacao numero={a.numero} situacao={a.situacao} />
+          </div>
+        </>
       )}
 
       {(a.clienteNome || a.clienteTelefone || a.imei || a.observacoes) && (

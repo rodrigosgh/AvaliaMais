@@ -45,6 +45,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Não revela a tecnologia usada no cabeçalho "X-Powered-By".
   poweredByHeader: false,
+  // Carregado direto do node_modules (lê fontes e arquivos internos em tempo de execução).
+  serverExternalPackages: ["@react-pdf/renderer"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

@@ -62,6 +62,27 @@ function semIdsRepetidos(itens: { id: string }[], ctx: z.RefinementCtx, campo: s
   });
 }
 
+const textoOpcional = (maximo: number) =>
+  z
+    .string()
+    .trim()
+    .max(maximo, `Máximo de ${maximo} caracteres.`)
+    .optional()
+    .transform((v) => (v ? v : undefined));
+
+export const esquemaLoja = z.object({
+  nome: texto(80),
+  cnpj: textoOpcional(20),
+  telefone: textoOpcional(30),
+  endereco: textoOpcional(160),
+  validadeDias: z
+    .number({ error: "Informe um número." })
+    .int("Use um número inteiro de dias.")
+    .min(1, "Mínimo 1 dia.")
+    .max(60, "Máximo 60 dias."),
+  termos: texto(1200),
+});
+
 export const esquemaConfiguracao = z
   .object({
     aspectos: z
@@ -70,6 +91,7 @@ export const esquemaConfiguracao = z
       .max(40, "Máximo de 40 aspectos."),
     verificacoes: z.array(esquemaVerificacao).max(20, "Máximo de 20 verificações."),
     regras: esquemaRegras,
+    loja: esquemaLoja.optional(),
   })
   .superRefine((config, ctx) => {
     semIdsRepetidos(config.aspectos, ctx, "aspectos");

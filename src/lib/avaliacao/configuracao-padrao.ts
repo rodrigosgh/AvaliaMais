@@ -1,4 +1,15 @@
-import type { ConfiguracaoAvaliacao } from "./tipos";
+import type { ConfiguracaoAvaliacao, DadosLoja } from "./tipos";
+
+export const LOJA_PADRAO: DadosLoja = {
+  nome: "Nome da sua loja",
+  validadeDias: 3,
+  termos:
+    "Valor válido para o aparelho nas condições descritas nesta proposta, sujeito a nova " +
+    "análise caso sejam identificadas divergências. O pagamento é realizado após a " +
+    "conferência final, a remoção de contas e senhas do aparelho e a assinatura do termo " +
+    "de venda. O cliente declara ser o legítimo proprietário do aparelho e que ele não é " +
+    "produto de roubo, furto ou fraude.",
+};
 
 /**
  * Configuração padrão de depreciação. Valores iniciais sugeridos,
@@ -170,4 +181,5 @@ export const CONFIGURACAO_PADRAO: ConfiguracaoAvaliacao = {
     arredondamento: 10,
     ofertaMinima: 100,
   },
+  loja: LOJA_PADRAO,
 };

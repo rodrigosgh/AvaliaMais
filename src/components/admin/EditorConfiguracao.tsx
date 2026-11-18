@@ -2,13 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { salvarConfiguracao } from "@/app/admin/acoes";
-import { CONFIGURACAO_PADRAO } from "@/lib/avaliacao/configuracao-padrao";
+import { CONFIGURACAO_PADRAO, LOJA_PADRAO } from "@/lib/avaliacao/configuracao-padrao";
 import { esquemaConfiguracao, primeiroErro } from "@/lib/avaliacao/esquema";
 import {
   NOTAS,
   ROTULO_NOTA,
   type AspectoNota,
   type ConfiguracaoAvaliacao,
+  type DadosLoja,
   type RegrasPreco,
   type Verificacao,
 } from "@/lib/avaliacao/tipos";
@@ -303,6 +304,11 @@ export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao
         </ul>
       </Secao>
 
+      <SecaoLoja
+        loja={config.loja ?? LOJA_PADRAO}
+        onChange={(loja) => setConfig((c) => ({ ...c, loja }))}
+      />
+
       <div className="sticky bottom-[var(--nav-inferior)] z-20 space-y-3 border-t border-zinc-200 bg-background py-4 dark:border-zinc-800">
         <Aviso mensagem={mensagem} />
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -337,5 +343,55 @@ export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao
         </div>
       </div>
     </div>
+  );
+}
+
+function SecaoLoja({ loja, onChange }: { loja: DadosLoja; onChange: (loja: DadosLoja) => void }) {
+  const campo = (chave: "nome" | "cnpj" | "telefone" | "endereco", rotulo: string, maximo: number, dica?: string) => (
+    <label className="block text-sm font-medium">
+      {rotulo}
+      <input
+        value={loja[chave] ?? ""}
+        maxLength={maximo}
+        placeholder={dica}
+        onChange={(e) => onChange({ ...loja, [chave]: e.target.value })}
+        className={`${CAMPO} mt-1`}
+      />
+    </label>
+  );
+
+  return (
+    <Secao
+      titulo="Dados da loja (proposta)"
+      descricao="Aparecem no cabeçalho e nos termos da proposta entregue ao cliente."
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        {campo("nome", "Nome da loja", 80)}
+        {campo("cnpj", "CNPJ (opcional)", 20, "00.000.000/0000-00")}
+        {campo("telefone", "Telefone / WhatsApp (opcional)", 30, "(11) 91234-5678")}
+        {campo("endereco", "Endereço (opcional)", 160, "Rua, número · Cidade/UF")}
+        <label className="block text-sm font-medium">
+          Validade da proposta
+          <CampoNumero
+            className="mt-1 w-40"
+            rotulo="Validade da proposta em dias"
+            valor={loja.validadeDias}
+            sufixo="dias"
+            passo={1}
+            onChange={(validadeDias) => onChange({ ...loja, validadeDias })}
+          />
+        </label>
+      </div>
+      <label className="mt-4 block text-sm font-medium">
+        Termos e condições
+        <textarea
+          value={loja.termos}
+          maxLength={1200}
+          rows={5}
+          onChange={(e) => onChange({ ...loja, termos: e.target.value })}
+          className={`${CAMPO} mt-1`}
+        />
+      </label>
+    </Secao>
   );
 }

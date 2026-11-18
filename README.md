@@ -43,7 +43,7 @@ Acesse http://localhost:3000.
 - [x] Fluxo de avaliação por aspecto (notas de 1 a 5)
 - [x] Motor de cálculo de depreciação e margem
 - [x] Painel de configuração das depreciações
-- [ ] Proposta para o cliente (impressão/PDF)
+- [x] Proposta para o cliente (página para impressão, PDF e compartilhamento)
 - [x] Banco de dados e login com perfis admin/atendente
 - [x] Histórico de avaliações (valor recalculado e gravado pelo banco)
 

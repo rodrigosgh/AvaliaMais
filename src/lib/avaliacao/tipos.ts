@@ -46,10 +46,23 @@ export interface RegrasPreco {
   ofertaMinima: number;
 }
 
+/** Dados exibidos na proposta entregue ao cliente. */
+export interface DadosLoja {
+  nome: string;
+  cnpj?: string;
+  telefone?: string;
+  endereco?: string;
+  /** Por quantos dias a proposta é válida. */
+  validadeDias: number;
+  termos: string;
+}
+
 export interface ConfiguracaoAvaliacao {
   aspectos: AspectoNota[];
   verificacoes: Verificacao[];
   regras: RegrasPreco;
+  /** Opcional para manter compatibilidade com configurações antigas. */
+  loja?: DadosLoja;
 }
 
 export interface RespostasAvaliacao {
