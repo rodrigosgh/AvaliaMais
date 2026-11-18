@@ -90,7 +90,7 @@ export function NavegacaoSuperior({ admin }: { admin: boolean }) {
           aria-current={i.ativo ? "page" : undefined}
           className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
             i.ativo
-              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+              ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
               : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
           }`}
         >
@@ -107,7 +107,7 @@ export function NavegacaoInferior({ admin }: { admin: boolean }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-zinc-800"
+      className="fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-zinc-200 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-zinc-800"
     >
       <ul className="mx-auto flex h-16 max-w-md">
         {itens.map((i) => (
@@ -117,7 +117,7 @@ export function NavegacaoInferior({ admin }: { admin: boolean }) {
               aria-current={i.ativo ? "page" : undefined}
               className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${
                 i.ativo
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-amber-700 dark:text-amber-400"
                   : "text-zinc-500 active:text-zinc-900 dark:text-zinc-400"
               }`}
             >

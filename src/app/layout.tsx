@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { cookies } from "next/headers";
 import { Cabecalho } from "@/components/Cabecalho";
+import { COOKIE_TEMA, SCRIPT_TEMA_SISTEMA } from "@/lib/tema/constantes";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,12 +31,23 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Tema escolhido pelo usuário (cookie) é aplicado já no HTML do servidor.
+  const tema = (await cookies()).get(COOKIE_TEMA)?.value;
+
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased${
+        tema === "escuro" ? " dark" : ""
+      }`}
+      suppressHydrationWarning
     >
+      <head>
+        {tema !== "escuro" && tema !== "claro" && (
+          <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA_SISTEMA }} />
+        )}
+      </head>
       <body className="min-h-full flex flex-col">
         <Cabecalho />
         {children}

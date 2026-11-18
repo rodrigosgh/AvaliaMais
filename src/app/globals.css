@@ -1,13 +1,29 @@
 @import "tailwindcss";
 
+/* Tema escuro controlado pela classe .dark no <html> (botão sol/lua). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  color-scheme: light;
   /* Altura da barra de navegação inferior (somente no celular). */
   --nav-inferior: calc(4rem + env(safe-area-inset-bottom));
 }
 
+:root.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  color-scheme: dark;
+}
+
 @media (min-width: 48rem) {
+  :root {
+    --nav-inferior: 0px;
+  }
+}
+
+@media print {
   :root {
     --nav-inferior: 0px;
   }
@@ -18,13 +34,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
