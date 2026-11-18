@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
@@ -10,7 +9,6 @@ const CAMPO =
 export function FormularioLogin() {
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const router = useRouter();
 
   async function entrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -37,8 +35,9 @@ export function FormularioLogin() {
       );
       return;
     }
-    router.replace("/");
-    router.refresh();
+    // Carregamento completo: o layout (cabeçalho e menu) foi montado sem
+    // sessão e precisa ser refeito pelo servidor já com o usuário logado.
+    window.location.replace("/");
   }
 
   return (

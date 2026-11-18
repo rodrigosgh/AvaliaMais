@@ -4,8 +4,11 @@ import { exigirUsuario } from "@/lib/auth";
 import { listarAvaliacoes } from "@/lib/avaliacoes";
 
 export default async function Home() {
-  const usuario = await exigirUsuario();
-  const { itens: recentes } = await listarAvaliacoes({ limite: 5 });
+  // Consultas em paralelo; o histórico já é filtrado pelas regras do banco.
+  const [usuario, { itens: recentes }] = await Promise.all([
+    exigirUsuario(),
+    listarAvaliacoes({ limite: 5 }),
+  ]);
   const admin = usuario.papel === "admin";
 
   return (
