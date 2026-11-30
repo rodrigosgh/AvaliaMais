@@ -6,8 +6,8 @@ import { obterCatalogo } from "@/lib/dados";
 export const metadata: Metadata = { title: "Modelos e preços · Avalia Mais" };
 
 export default async function PrecosPage() {
-  await exigirAdmin();
-  const modelos = await obterCatalogo({ incluirInativos: true });
+  const admin = await exigirAdmin();
+  const modelos = await obterCatalogo(admin.loja.id, { incluirInativos: true });
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">

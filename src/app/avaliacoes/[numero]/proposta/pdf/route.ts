@@ -8,13 +8,13 @@ import { montarProposta } from "@/lib/proposta";
 
 /** PDF da proposta. O banco só devolve a avaliação a quem pode vê-la. */
 export async function GET(_requisicao: Request, ctx: RouteContext<"/avaliacoes/[numero]/proposta/pdf">) {
-  await exigirUsuario();
+  const usuario = await exigirUsuario();
   const { numero } = await ctx.params;
   if (!/^\d{1,9}$/.test(numero)) return new Response("Não encontrado", { status: 404 });
 
   const [avaliacao, config] = await Promise.all([
-    obterAvaliacao(Number(numero)),
-    obterConfiguracao(),
+    obterAvaliacao(usuario.loja.id, Number(numero)),
+    obterConfiguracao(usuario.loja.id),
   ]);
   if (!avaliacao) return new Response("Não encontrado", { status: 404 });
 

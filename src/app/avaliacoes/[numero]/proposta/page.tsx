@@ -15,13 +15,13 @@ export async function generateMetadata({
 }
 
 export default async function PropostaPage({ params }: PageProps<"/avaliacoes/[numero]/proposta">) {
-  await exigirUsuario();
+  const usuario = await exigirUsuario();
   const { numero } = await params;
   if (!/^\d{1,9}$/.test(numero)) notFound();
 
   const [avaliacao, config] = await Promise.all([
-    obterAvaliacao(Number(numero)),
-    obterConfiguracao(),
+    obterAvaliacao(usuario.loja.id, Number(numero)),
+    obterConfiguracao(usuario.loja.id),
   ]);
   if (!avaliacao) notFound();
   const p = montarProposta(avaliacao, config.loja);

@@ -59,9 +59,9 @@ export const POR_PAGINA = 20;
 
 /**
  * Lista avaliações visíveis ao usuário logado (o banco aplica a regra:
- * atendente vê as próprias, admin vê todas).
+ * atendente vê as próprias, admin vê todas as da loja).
  */
-export async function listarAvaliacoes({
+export async function listarAvaliacoes(lojaId: string, {
   busca = "",
   situacao,
   pagina = 1,
@@ -77,6 +77,7 @@ export async function listarAvaliacoes({
   let consulta = supabase
     .from("avaliacoes")
     .select(COLUNAS_RESUMO, { count: "exact" })
+    .eq("loja_id", lojaId)
     .order("criado_em", { ascending: false })
     .range(inicio, inicio + limite - 1);
 
@@ -95,13 +96,17 @@ export async function listarAvaliacoes({
   return { itens: data.map(paraResumo), total: count ?? data.length };
 }
 
-export async function obterAvaliacao(numero: number): Promise<DetalheAvaliacao | null> {
+export async function obterAvaliacao(
+  lojaId: string,
+  numero: number,
+): Promise<DetalheAvaliacao | null> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase
     .from("avaliacoes")
     .select(
       `${COLUNAS_RESUMO}, preco_base, respostas, resultado, configuracao, cliente_telefone, imei, observacoes`,
     )
+    .eq("loja_id", lojaId)
     .eq("numero", numero)
     .maybeSingle();
   if (error) throw new Error("Não foi possível carregar a avaliação.");

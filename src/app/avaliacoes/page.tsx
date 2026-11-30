@@ -19,7 +19,7 @@ export default async function HistoricoPage({ searchParams }: PageProps<"/avalia
     : undefined;
   const pagina = Math.min(Math.max(1, Number.parseInt(texto(params.pagina), 10) || 1), 1000);
 
-  const { itens, total } = await listarAvaliacoes({ busca, situacao, pagina });
+  const { itens, total } = await listarAvaliacoes(usuario.loja.id, { busca, situacao, pagina });
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
 
   const link = (p: number) => {

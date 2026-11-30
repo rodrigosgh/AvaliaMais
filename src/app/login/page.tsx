@@ -21,8 +21,8 @@ export default async function LoginPage() {
         {semPerfil ? (
           <div className="mt-8 space-y-4 text-center">
             <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              Sua conta está conectada, mas não foi possível carregar o seu perfil.
-              Fale com o administrador do sistema.
+              Sua conta está conectada, mas ainda não foi vinculada a uma loja.
+              Peça ao administrador da sua loja ou ao suporte do Avalia Mais para liberar o acesso.
             </p>
             <form action={sair}>
               <button

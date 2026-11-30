@@ -23,7 +23,7 @@ export default async function DetalheAvaliacaoPage({ params }: PageProps<"/avali
   if (!/^\d{1,9}$/.test(bruto)) notFound();
 
   // O banco só retorna a avaliação se o usuário tiver permissão para vê-la.
-  const a = await obterAvaliacao(Number(bruto));
+  const a = await obterAvaliacao(usuario.loja.id, Number(bruto));
   if (!a) notFound();
 
   const config = a.configuracao;

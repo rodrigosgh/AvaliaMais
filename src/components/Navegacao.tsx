@@ -9,6 +9,7 @@ interface Item {
   rotulo: string;
   icone: ReactNode;
   somenteAdmin?: boolean;
+  somenteSuperadmin?: boolean;
 }
 
 const tracado = {
@@ -62,6 +63,17 @@ const ITENS: Item[] = [
       </svg>
     ),
   },
+  {
+    href: "/plataforma",
+    rotulo: "Plataforma",
+    somenteSuperadmin: true,
+    icone: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden {...tracado}>
+        <path d="M3 21h18M5 21V10l7-5 7 5v11" />
+        <path d="M9 21v-5h6v5M9 12h.01M15 12h.01" />
+      </svg>
+    ),
+  },
 ];
 
 function ativo(pathname: string, href: string) {
@@ -70,17 +82,24 @@ function ativo(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function useItens(admin: boolean) {
+interface Acesso {
+  admin: boolean;
+  superadmin: boolean;
+}
+
+function useItens({ admin, superadmin }: Acesso) {
   const pathname = usePathname();
-  return ITENS.filter((i) => admin || !i.somenteAdmin).map((i) => ({
+  return ITENS.filter(
+    (i) => (admin || !i.somenteAdmin) && (superadmin || !i.somenteSuperadmin),
+  ).map((i) => ({
     ...i,
     ativo: ativo(pathname, i.href),
   }));
 }
 
 /** Menu horizontal no topo (telas médias e grandes). */
-export function NavegacaoSuperior({ admin }: { admin: boolean }) {
-  const itens = useItens(admin);
+export function NavegacaoSuperior(acesso: Acesso) {
+  const itens = useItens(acesso);
   return (
     <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
       {itens.map((i) => (
@@ -102,8 +121,8 @@ export function NavegacaoSuperior({ admin }: { admin: boolean }) {
 }
 
 /** Barra fixa na parte de baixo da tela (celular), ao alcance do polegar. */
-export function NavegacaoInferior({ admin }: { admin: boolean }) {
-  const itens = useItens(admin);
+export function NavegacaoInferior(acesso: Acesso) {
+  const itens = useItens(acesso);
   return (
     <nav
       aria-label="Principal"

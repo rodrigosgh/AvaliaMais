@@ -1,9 +1,19 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { adicionarModelo, definirModeloAtivo, salvarPrecos } from "@/app/admin/acoes";
+import {
+  adicionarModelo,
+  definirModeloAtivo,
+  salvarPrecos,
+  usarPrecoReferencia,
+} from "@/app/admin/acoes";
+import {
+  adicionarModeloGlobal,
+  definirModeloGlobalAtivo,
+  salvarPrecosGlobais,
+} from "@/app/plataforma/acoes";
 import type { Modelo } from "@/lib/catalogo/tipos";
-import { formatarArmazenamento, normalizarBusca } from "@/lib/formatar";
+import { formatarArmazenamento, formatarMoeda, normalizarBusca } from "@/lib/formatar";
 import {
   Aviso,
   BOTAO_PRIMARIO,
@@ -16,7 +26,18 @@ import {
 
 const chave = (modeloId: string, gb: number) => `${modeloId}:${gb}`;
 
-export function EditorPrecos({ modelos }: { modelos: Modelo[] }) {
+/**
+ * escopo "loja": preços praticados pela loja (ajuste sobre a referência
+ * global) e modelos próprios. escopo "plataforma": catálogo global.
+ */
+export function EditorPrecos({
+  modelos,
+  escopo = "loja",
+}: {
+  modelos: Modelo[];
+  escopo?: "loja" | "plataforma";
+}) {
+  const plataforma = escopo === "plataforma";
   const [busca, setBusca] = useState("");
   const [precos, setPrecos] = useState<Record<string, number>>({});
   const [mensagem, setMensagem] = useState<Mensagem>(null);
@@ -51,7 +72,7 @@ export function EditorPrecos({ modelos }: { modelos: Modelo[] }) {
       return;
     }
     iniciar(async () => {
-      const r = await salvarPrecos(lista);
+      const r = plataforma ? await salvarPrecosGlobais(lista) : await salvarPrecos(lista);
       if (r.ok) setPrecos({});
       setMensagem(r.ok ? { tipo: "sucesso", texto: r.mensagem } : { tipo: "erro", texto: r.erro });
     });
@@ -59,18 +80,36 @@ export function EditorPrecos({ modelos }: { modelos: Modelo[] }) {
 
   function alternarAtivo(modelo: Modelo) {
     iniciar(async () => {
-      const r = await definirModeloAtivo(modelo.id, !modelo.ativo);
+      const r = plataforma
+        ? await definirModeloGlobalAtivo(modelo.id, !modelo.ativo)
+        : await definirModeloAtivo(modelo.id, !modelo.ativo);
+      setMensagem(r.ok ? { tipo: "sucesso", texto: r.mensagem } : { tipo: "erro", texto: r.erro });
+    });
+  }
+
+  function restaurarReferencia(modelo: Modelo) {
+    iniciar(async () => {
+      const r = await usarPrecoReferencia(modelo.id);
+      if (r.ok) setPrecos({});
       setMensagem(r.ok ? { tipo: "sucesso", texto: r.mensagem } : { tipo: "erro", texto: r.erro });
     });
   }
 
   return (
     <div className="space-y-6">
-      <NovoModelo marcas={[...new Set(modelos.map((m) => m.marca))]} onMensagem={setMensagem} />
+      <NovoModelo
+        marcas={[...new Set(modelos.map((m) => m.marca))]}
+        onMensagem={setMensagem}
+        plataforma={plataforma}
+      />
 
       <Secao
-        titulo="Preço base por modelo"
-        descricao="Valor de revenda do seminovo em estado perfeito. Modelos desativados não aparecem na avaliação."
+        titulo={plataforma ? "Preço de referência por modelo" : "Preço base por modelo"}
+        descricao={
+          plataforma
+            ? "Valor sugerido do seminovo em estado perfeito. Vale para todas as lojas que não definiram o próprio preço. Modelos desativados saem do catálogo de todas as lojas."
+            : "Valor de revenda do seminovo em estado perfeito. O catálogo vem pronto com preços de referência; ajuste para a realidade da sua loja. Modelos desativados não aparecem na avaliação."
+        }
       >
         <input
           type="search"
@@ -84,10 +123,27 @@ export function EditorPrecos({ modelos }: { modelos: Modelo[] }) {
           {filtrados.map((m) => (
             <li key={m.id} className={`flex flex-wrap items-center gap-3 py-3 ${m.ativo ? "" : "opacity-50"}`}>
               <div className="min-w-48 flex-1">
-                <span className="block font-semibold">{m.nome}</span>
+                <span className="block font-semibold">
+                  {m.nome}
+                  {m.proprio && (
+                    <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-[11px] font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                      Modelo da loja
+                    </span>
+                  )}
+                </span>
                 <span className="text-xs text-zinc-500">
                   {m.marca} · {m.anoLancamento}
                 </span>
+                {!plataforma && m.variantes.some((v) => v.ajustado) && (
+                  <button
+                    type="button"
+                    disabled={pendente}
+                    onClick={() => restaurarReferencia(m)}
+                    className="block text-xs font-medium text-amber-700 hover:underline disabled:opacity-50 dark:text-amber-400"
+                  >
+                    Usar preços de referência
+                  </button>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 {m.variantes.map((v) => {
@@ -98,6 +154,9 @@ export function EditorPrecos({ modelos }: { modelos: Modelo[] }) {
                     <label key={k} className={`w-36 rounded-lg p-1 ${mudou ? "bg-amber-100 dark:bg-amber-900/40" : ""}`}>
                       <span className="block px-1 text-xs text-zinc-500">
                         {formatarArmazenamento(v.armazenamentoGb)}
+                        {!plataforma && v.ajustado && (
+                          <span title="Preço de referência da plataforma"> · ref. {formatarMoeda(v.precoReferencia)}</span>
+                        )}
                       </span>
                       <CampoNumero
                         rotulo={`Preço ${m.nome} ${formatarArmazenamento(v.armazenamentoGb)}`}
@@ -141,9 +200,11 @@ interface LinhaVariante {
 function NovoModelo({
   marcas,
   onMensagem,
+  plataforma,
 }: {
   marcas: string[];
   onMensagem: (m: Mensagem) => void;
+  plataforma: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const [marca, setMarca] = useState("");
@@ -161,7 +222,8 @@ function NovoModelo({
 
   function enviar() {
     iniciar(async () => {
-      const r = await adicionarModelo({ marca, nome, anoLancamento: ano, variantes });
+      const entrada = { marca, nome, anoLancamento: ano, variantes };
+      const r = plataforma ? await adicionarModeloGlobal(entrada) : await adicionarModelo(entrada);
       if (r.ok) limpar();
       onMensagem(r.ok ? { tipo: "sucesso", texto: r.mensagem } : { tipo: "erro", texto: r.erro });
     });
@@ -170,13 +232,20 @@ function NovoModelo({
   if (!aberto) {
     return (
       <button type="button" className={BOTAO_SECUNDARIO} onClick={() => setAberto(true)}>
-        + Adicionar modelo
+        {plataforma ? "+ Adicionar modelo ao catálogo global" : "+ Adicionar modelo próprio da loja"}
       </button>
     );
   }
 
   return (
-    <Secao titulo="Novo modelo">
+    <Secao
+      titulo={plataforma ? "Novo modelo no catálogo global" : "Novo modelo da loja"}
+      descricao={
+        plataforma
+          ? "Fica disponível para todas as lojas, com este preço como referência."
+          : "Fica disponível só para a sua loja. Modelos populares costumam chegar ao catálogo global pela plataforma."
+      }
+    >
       <div className="grid gap-3 sm:grid-cols-[1fr_2fr_8rem]">
         <label className="block text-sm font-medium">
           Marca

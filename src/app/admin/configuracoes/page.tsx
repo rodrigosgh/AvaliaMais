@@ -6,8 +6,8 @@ import { obterConfiguracao } from "@/lib/dados";
 export const metadata: Metadata = { title: "Depreciações · Avalia Mais" };
 
 export default async function ConfiguracoesPage() {
-  await exigirAdmin();
-  const config = await obterConfiguracao();
+  const admin = await exigirAdmin();
+  const config = await obterConfiguracao(admin.loja.id);
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">

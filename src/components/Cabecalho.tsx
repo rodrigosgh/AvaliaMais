@@ -7,6 +7,7 @@ import { NavegacaoInferior, NavegacaoSuperior } from "./Navegacao";
 export async function Cabecalho() {
   const usuario = await obterUsuario();
   const admin = usuario?.papel === "admin";
+  const superadmin = usuario?.superadmin === true;
 
   return (
     <>
@@ -16,14 +17,16 @@ export async function Cabecalho() {
             Avalia <span className="text-amber-500">Mais</span>
           </Link>
 
-          {usuario && <NavegacaoSuperior admin={admin} />}
+          {usuario && <NavegacaoSuperior admin={admin} superadmin={superadmin} />}
 
           <div className="flex items-center gap-2 text-sm">
             <AlternarTema />
             {usuario && (
               <>
                 <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-                  <span className="hidden max-w-28 truncate sm:inline">{usuario.nome}</span>
+                  <span className="hidden max-w-40 truncate sm:inline" title={usuario.loja.nome}>
+                    {usuario.nome} · {usuario.loja.nome}
+                  </span>
                   <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium dark:bg-zinc-800">
                     {admin ? "Admin" : "Atendente"}
                   </span>
@@ -41,7 +44,7 @@ export async function Cabecalho() {
           </div>
         </div>
       </header>
-      {usuario && <NavegacaoInferior admin={admin} />}
+      {usuario && <NavegacaoInferior admin={admin} superadmin={superadmin} />}
     </>
   );
 }
