@@ -206,3 +206,10 @@ export async function modelosPropriosDaLoja(lojaId: string): Promise<ModeloPropr
   if (error || !data) throw new Error("Não foi possível carregar os modelos.");
   return data;
 }
+
+/** Lojas para o seletor do cabeçalho (só a conta master enxerga todas). */
+export async function opcoesDeLoja(): Promise<{ id: string; nome: string }[]> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("lojas").select("id, nome").order("nome");
+  return data ?? [];
+}

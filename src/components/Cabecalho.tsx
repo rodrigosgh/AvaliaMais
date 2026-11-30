@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { sair } from "@/app/acoes";
 import { obterUsuario } from "@/lib/auth";
+import { opcoesDeLoja } from "@/lib/plataforma";
+import { SeletorLoja } from "./plataforma/SeletorLoja";
 import { AlternarTema } from "./AlternarTema";
 import { NavegacaoInferior, NavegacaoSuperior } from "./Navegacao";
 
@@ -8,6 +10,7 @@ export async function Cabecalho() {
   const usuario = await obterUsuario();
   const admin = usuario?.papel === "admin";
   const superadmin = usuario?.superadmin === true;
+  const lojas = superadmin ? await opcoesDeLoja() : [];
 
   return (
     <>
@@ -24,11 +27,15 @@ export async function Cabecalho() {
             {usuario && (
               <>
                 <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
-                  <span className="hidden max-w-40 truncate sm:inline" title={usuario.loja.nome}>
-                    {usuario.nome} · {usuario.loja.nome}
-                  </span>
+                  {superadmin ? (
+                    <SeletorLoja lojas={lojas} atual={usuario.loja.id} />
+                  ) : (
+                    <span className="hidden max-w-40 truncate sm:inline" title={usuario.loja.nome}>
+                      {usuario.nome} · {usuario.loja.nome}
+                    </span>
+                  )}
                   <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium dark:bg-zinc-800">
-                    {admin ? "Admin" : "Atendente"}
+                    {superadmin ? "Master" : admin ? "Admin" : "Atendente"}
                   </span>
                 </span>
                 <form action={sair}>

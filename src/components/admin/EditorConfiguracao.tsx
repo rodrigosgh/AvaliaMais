@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { salvarConfiguracao } from "@/app/admin/acoes";
+import { salvarConfiguracaoDaLoja } from "@/app/plataforma/acoes";
 import { CONFIGURACAO_PADRAO, LOJA_PADRAO } from "@/lib/avaliacao/configuracao-padrao";
 import { esquemaConfiguracao, primeiroErro } from "@/lib/avaliacao/esquema";
 import {
@@ -42,7 +43,14 @@ const CAMPOS_REGRAS: {
   { chave: "ofertaMinima", rotulo: "Oferta mínima", ajuda: "Abaixo disso, a compra não é recomendada.", prefixo: "R$", passo: 10 },
 ];
 
-export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao }) {
+/** Sem lojaId: loja do administrador. Com lojaId: edição pela plataforma. */
+export function EditorConfiguracao({
+  inicial,
+  lojaId,
+}: {
+  inicial: ConfiguracaoAvaliacao;
+  lojaId?: string;
+}) {
   const [config, setConfig] = useState(inicial);
   const [salvo, setSalvo] = useState(inicial);
   const [mensagem, setMensagem] = useState<Mensagem>(null);
@@ -72,7 +80,9 @@ export function EditorConfiguracao({ inicial }: { inicial: ConfiguracaoAvaliacao
       return;
     }
     iniciarSalvamento(async () => {
-      const resultado = await salvarConfiguracao(validacao.data);
+      const resultado = lojaId
+        ? await salvarConfiguracaoDaLoja(lojaId, validacao.data)
+        : await salvarConfiguracao(validacao.data);
       if (resultado.ok) {
         setConfig(validacao.data);
         setSalvo(validacao.data);

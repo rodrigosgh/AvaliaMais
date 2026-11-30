@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EditorConfiguracao } from "@/components/admin/EditorConfiguracao";
 import { AvaliacoesMascaradas } from "@/components/plataforma/AvaliacoesMascaradas";
 import { EditorLoja } from "@/components/plataforma/FormulariosPlataforma";
+import { EntrarNaLoja } from "@/components/plataforma/SeletorLoja";
 import { SeloLoja } from "@/components/plataforma/SeloLoja";
 import { exigirSuperadmin } from "@/lib/auth";
 import { obterConfiguracao } from "@/lib/dados";
@@ -31,7 +33,7 @@ type Aba = (typeof ABAS)[number]["id"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export default async function LojaPlataformaPage({ params, searchParams }: PageProps<"/plataforma/lojas/[id]">) {
-  await exigirSuperadmin();
+  const usuario = await exigirSuperadmin();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const busca = await searchParams;
@@ -51,7 +53,10 @@ export default async function LojaPlataformaPage({ params, searchParams }: PageP
         <h1 className="text-2xl font-bold">{loja.nome}</h1>
         <SeloLoja situacao={loja.situacao} testeAte={loja.testeAte} />
       </div>
-      <p className="mt-1 text-sm text-zinc-500">Cliente desde {formatarDataHora(loja.criadoEm)}</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-zinc-500">Cliente desde {formatarDataHora(loja.criadoEm)}</p>
+        <EntrarNaLoja lojaId={id} atual={usuario.loja.id === id} />
+      </div>
 
       <nav aria-label="Seções da loja" className="mt-6 -mx-4 overflow-x-auto px-4">
         <ul className="flex min-w-max gap-1 border-b border-zinc-200 dark:border-zinc-800">
@@ -75,7 +80,7 @@ export default async function LojaPlataformaPage({ params, searchParams }: PageP
 
       <div className="mt-6">
         {aba === "resumo" && <AbaResumo loja={loja} />}
-        {aba === "usuarios" && <AbaUsuarios lojaId={id} />}
+        {aba === "usuarios" && <AbaUsuarios lojaId={id} idMaster={usuario.id} />}
         {aba === "configuracao" && <AbaConfiguracao lojaId={id} />}
         {aba === "avaliacoes" && <AbaAvaliacoes lojaId={id} pagina={pagina} />}
         {aba === "acessos" && <AbaAcessos lojaId={id} />}
@@ -146,8 +151,8 @@ async function AbaResumo({ loja }: { loja: Resumo }) {
   );
 }
 
-async function AbaUsuarios({ lojaId }: { lojaId: string }) {
-  const usuarios = await usuariosDaLoja(lojaId);
+async function AbaUsuarios({ lojaId, idMaster }: { lojaId: string; idMaster: string }) {
+  const usuarios = (await usuariosDaLoja(lojaId)).filter((u) => u.id !== idMaster);
   return (
     <Cartao titulo={`Usuários (${usuarios.length})`}>
       <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -176,100 +181,13 @@ async function AbaUsuarios({ lojaId }: { lojaId: string }) {
 
 async function AbaConfiguracao({ lojaId }: { lojaId: string }) {
   const config = await obterConfiguracao(lojaId);
-  const r = config.regras;
-  const regras = [
-    { rotulo: "Margem de lucro", valor: `${r.margemLucro}%` },
-    { rotulo: "Custo fixo por aparelho", valor: formatarMoeda(r.custoFixo) },
-    { rotulo: "Depreciação máxima", valor: `${r.depreciacaoMaxima}%` },
-    { rotulo: "Arredondamento", valor: formatarMoeda(r.arredondamento) },
-    { rotulo: "Oferta mínima", valor: formatarMoeda(r.ofertaMinima) },
-  ];
-
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-zinc-500">Somente leitura. Quem altera é o administrador da loja.</p>
-
-      <Cartao titulo="Regras de preço">
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {regras.map((x) => (
-            <div key={x.rotulo}>
-              <dt className="text-xs text-zinc-500">{x.rotulo}</dt>
-              <dd className="font-semibold tabular-nums">{x.valor}</dd>
-            </div>
-          ))}
-        </dl>
-      </Cartao>
-
-      <Cartao titulo={`Aspectos avaliados (${config.aspectos.length})`}>
-        <div className="-mx-5 overflow-x-auto px-5">
-          <table className="w-full min-w-[28rem] text-sm">
-            <thead>
-              <tr className="text-left text-xs text-zinc-500">
-                <th className="py-2 font-medium">Aspecto</th>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <th key={n} className="py-2 text-right font-medium">
-                    Nota {n}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {config.aspectos.map((a) => (
-                <tr key={a.id}>
-                  <td className="py-2">{a.nome}</td>
-                  {([1, 2, 3, 4, 5] as const).map((n) => (
-                    <td key={n} className="py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-400">
-                      {a.depreciacao[n] ? `−${a.depreciacao[n]}%` : "—"}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Cartao>
-
-      <Cartao titulo={`Verificações (${config.verificacoes.length})`}>
-        <ul className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
-          {config.verificacoes.map((v) => (
-            <li key={v.id} className="flex flex-wrap justify-between gap-2 py-2">
-              <span>{v.pergunta}</span>
-              <span className="text-zinc-600 dark:text-zinc-400">
-                {v.impedeCompra ? "Impede a compra" : v.depreciacao ? `−${v.depreciacao}%` : "Sem desconto"}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Cartao>
-
-      <Cartao titulo="Dados para a proposta">
-        {config.loja ? (
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs text-zinc-500">Nome na proposta</dt>
-              <dd>{config.loja.nome}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-zinc-500">CNPJ</dt>
-              <dd>{config.loja.cnpj ?? "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-zinc-500">Telefone</dt>
-              <dd>{config.loja.telefone ?? "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-zinc-500">Validade da proposta</dt>
-              <dd>{config.loja.validadeDias} dias</dd>
-            </div>
-            <div className="sm:col-span-2">
-              <dt className="text-xs text-zinc-500">Endereço</dt>
-              <dd>{config.loja.endereco ?? "—"}</dd>
-            </div>
-          </dl>
-        ) : (
-          <p className="text-sm text-zinc-500">A loja ainda não preencheu os dados da proposta.</p>
-        )}
-      </Cartao>
+    <div className="space-y-4">
+      <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        Você está editando a configuração desta loja como administrador da plataforma. As
+        alterações valem para as próximas avaliações dela.
+      </p>
+      <EditorConfiguracao inicial={config} lojaId={lojaId} />
     </div>
   );
 }

@@ -269,7 +269,7 @@ do $$
 declare v_cfg jsonb;
 begin
   perform public._ok('admin da loja vê quem acessou os dados dela',
-    (select count(*) = 1 from public.acessos_suporte));
+    (select count(*) >= 1 from public.acessos_suporte));
   select dados into v_cfg from public.configuracao;
   begin
     insert into public.avaliacoes (modelo_id, armazenamento_gb, respostas)
@@ -278,6 +278,47 @@ begin
   exception when others then
     perform public._ok('loja suspensa não registra avaliações', sqlerrm like '%suspenso%', sqlerrm);
   end;
+end $$;
+
+-- Conta master: troca de loja, invisível para a loja, edita configuração.
+select public._como('00000000-0000-4000-8000-0000000000a1');
+
+do $$
+declare v_b uuid; v_n int;
+begin
+  select id into v_b from public.lojas where nome = 'Loja B Teste';
+  perform public.plataforma_trocar_loja(v_b);
+  perform public._ok('master troca para a loja B',
+    (select loja_nome = 'Loja B Teste' and papel = 'admin' from public.meu_acesso()));
+  perform public._ok('troca fica registrada para a loja',
+    (select count(*) = 2 from public.acessos_suporte where loja_id = v_b));
+  update public.configuracao set dados = jsonb_set(dados, '{regras,margemLucro}', '42') where loja_id = v_b;
+  get diagnostics v_n = row_count;
+  perform public._ok('master altera a margem da loja B', v_n = 1);
+  perform public._ok('master não entra na contagem de usuários',
+    (select usuarios = 2 from public.plataforma_lojas() where id = v_b));
+end $$;
+
+select public._como('00000000-0000-4000-8000-0000000000b1');
+
+do $$
+declare v_n int;
+begin
+  perform public._ok('admin da loja não vê a conta master', (select count(*) = 2 from public.perfis));
+  update public.perfis set papel = 'atendente' where id = '00000000-0000-4000-8000-0000000000a1';
+  get diagnostics v_n = row_count;
+  perform public._ok('admin da loja não altera a conta master', v_n = 0);
+  perform public._ok('margem alterada pela plataforma vale para a loja',
+    (select (dados -> 'regras' ->> 'margemLucro')::int = 42 from public.configuracao));
+end $$;
+
+select public._como('00000000-0000-4000-8000-0000000000a1');
+
+do $$
+begin
+  perform public.plataforma_trocar_loja((select id from public.lojas where nome = 'Cobre Mais'));
+  perform public._ok('master volta para a Cobre Mais',
+    (select loja_nome = 'Cobre Mais' from public.meu_acesso()));
 end $$;
 
 -- Usuário sem loja não enxerga nada da operação.

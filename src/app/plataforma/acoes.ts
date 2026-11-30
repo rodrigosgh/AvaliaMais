@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ResultadoAcao } from "@/app/admin/acoes";
 import { exigirSuperadmin } from "@/lib/auth";
-import { primeiroErro } from "@/lib/avaliacao/esquema";
+import { esquemaConfiguracao, primeiroErro } from "@/lib/avaliacao/esquema";
 import {
   centavos,
   esquemaModeloAtivo,
@@ -257,4 +257,45 @@ export async function revelarAvaliacao(entrada: unknown): Promise<ResultadoRevel
       observacoes: data.observacoes,
     },
   };
+}
+
+// ---------------------------------------------------------------------
+// Configuração das lojas e troca da loja em operação
+// ---------------------------------------------------------------------
+
+/** Margens, depreciações e regras de qualquer loja (conta master). */
+export async function salvarConfiguracaoDaLoja(
+  lojaId: unknown,
+  entrada: unknown,
+): Promise<ResultadoAcao> {
+  await exigirSuperadmin();
+  const id = z.uuid().safeParse(lojaId);
+  if (!id.success) return { ok: false, erro: "Loja inválida." };
+  const validacao = esquemaConfiguracao.safeParse(entrada);
+  if (!validacao.success) return { ok: false, erro: primeiroErro(validacao.error) };
+
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase
+    .from("configuracao")
+    .update({ dados: validacao.data })
+    .eq("loja_id", id.data)
+    .select("loja_id");
+  if (error || !data?.length) return { ok: false, erro: ERRO_BANCO };
+
+  revalidatePath("/", "layout");
+  return { ok: true, mensagem: "Configuração da loja salva." };
+}
+
+/** Passa a operar como administrador de outra loja (fica registrado). */
+export async function trocarLoja(lojaId: unknown): Promise<ResultadoAcao> {
+  await exigirSuperadmin();
+  const id = z.uuid().safeParse(lojaId);
+  if (!id.success) return { ok: false, erro: "Loja inválida." };
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("plataforma_trocar_loja", { p_loja: id.data });
+  if (error) return { ok: false, erro: erroDoBanco(error) };
+
+  revalidatePath("/", "layout");
+  return { ok: true, mensagem: "Loja alterada." };
 }
