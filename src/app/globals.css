@@ -54,3 +54,12 @@ body {
     background: #ffffff;
   }
 }
+
+/* A página de apresentação não tem a barra de navegação inferior. */
+body:has([data-apresentacao]) {
+  padding-bottom: 0;
+}
+
+html:has([data-apresentacao]) {
+  scroll-behavior: smooth;
+}

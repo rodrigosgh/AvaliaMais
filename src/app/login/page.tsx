@@ -7,7 +7,7 @@ import { FormularioLogin } from "./FormularioLogin";
 export const metadata: Metadata = { title: "Entrar · Avalia Mais" };
 
 export default async function LoginPage() {
-  if (await obterUsuario()) redirect("/");
+  if (await obterUsuario()) redirect("/inicio");
   // Sessão válida mas sem perfil acessível: avisa em vez de redirecionar.
   const semPerfil = await temSessao();
 

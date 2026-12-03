@@ -69,7 +69,7 @@ export function EntrarNaLoja({ lojaId, atual }: { lojaId: string; atual: boolean
         iniciar(async () => {
           const r = await trocarLoja(lojaId);
           if (r.ok) {
-            router.push("/");
+            router.push("/inicio");
             router.refresh();
           }
         })

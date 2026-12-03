@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Sistema interno da loja: bloqueia todos os buscadores.
+// Só a página de apresentação é indexada; o sistema das lojas, não.
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } };
+  return { rules: { userAgent: "*", allow: "/$", disallow: "/" } };
 }

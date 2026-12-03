@@ -77,14 +77,14 @@ export async function exigirUsuario(): Promise<Usuario> {
 
 export async function exigirAdmin(): Promise<Usuario> {
   const usuario = await exigirUsuario();
-  if (usuario.papel !== "admin") redirect("/");
+  if (usuario.papel !== "admin") redirect("/inicio");
   return usuario;
 }
 
 /** Administração da plataforma. O banco confere de novo em cada função. */
 export async function exigirSuperadmin(): Promise<Usuario> {
   const usuario = await exigirUsuario();
-  if (!usuario.superadmin) redirect("/");
+  if (!usuario.superadmin) redirect("/inicio");
   return usuario;
 }
 

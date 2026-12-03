@@ -22,7 +22,7 @@ const tracado = {
 
 const ITENS: Item[] = [
   {
-    href: "/",
+    href: "/inicio",
     rotulo: "Início",
     icone: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden {...tracado}>
@@ -77,7 +77,6 @@ const ITENS: Item[] = [
 ];
 
 function ativo(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
   if (href === "/avaliacoes") return pathname === "/avaliacoes" || pathname.startsWith("/avaliacoes/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }

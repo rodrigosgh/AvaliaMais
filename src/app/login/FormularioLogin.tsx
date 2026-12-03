@@ -37,7 +37,7 @@ export function FormularioLogin() {
     }
     // Carregamento completo: o layout (cabeçalho e menu) foi montado sem
     // sessão e precisa ser refeito pelo servidor já com o usuário logado.
-    window.location.replace("/");
+    window.location.replace("/inicio");
   }
 
   return (

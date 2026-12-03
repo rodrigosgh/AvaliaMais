@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
-const ROTAS_PUBLICAS = ["/login"];
+// A página de apresentação (/) e o login são abertos ao público.
+const ROTAS_PUBLICAS = ["/", "/login"];
 
 /**
  * Executado antes de cada página: renova a sessão do Supabase e

@@ -86,6 +86,6 @@ export async function definirSituacao(
   if (error || !data?.length) return { ok: false, erro: "Não foi possível atualizar." };
 
   revalidatePath("/avaliacoes", "layout");
-  revalidatePath("/");
+  revalidatePath("/inicio");
   return { ok: true };
 }

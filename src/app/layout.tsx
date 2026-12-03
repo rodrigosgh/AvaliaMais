@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { Cabecalho } from "@/components/Cabecalho";
+import { SomenteNoSistema } from "@/components/SomenteNoSistema";
 import { COOKIE_TEMA, SCRIPT_TEMA_SISTEMA } from "@/lib/tema/constantes";
 
 const geistSans = Geist({
@@ -49,7 +50,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         )}
       </head>
       <body className="min-h-full flex flex-col">
-        <Cabecalho />
+        <SomenteNoSistema>
+          <Cabecalho />
+        </SomenteNoSistema>
         {children}
       </body>
     </html>

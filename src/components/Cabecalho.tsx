@@ -16,7 +16,7 @@ export async function Cabecalho() {
     <>
       <header className="sticky top-0 z-30 print:hidden border-b border-zinc-200 bg-background/95 backdrop-blur dark:border-zinc-800">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="text-lg font-bold tracking-tight">
+          <Link href={usuario ? "/inicio" : "/"} className="text-lg font-bold tracking-tight">
             Avalia <span className="text-amber-500">Mais</span>
           </Link>
 
